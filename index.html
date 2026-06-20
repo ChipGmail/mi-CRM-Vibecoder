@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CHIP Basic CRM — Gestiona, Vende y Capta desde un solo lugar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:       #0C0C0F;
+      --bg2:      #111116;
+      --border:   rgba(255,255,255,0.07);
+      --border2:  rgba(255,255,255,0.12);
+      --accent:   #7C6AF7;
+      --accent2:  #06B6D4;
+      --green:    #22C55E;
+      --yellow:   #F59E0B;
+      --text:     #F8FAFC;
+      --muted:    #6B7280;
+      --soft:     #9CA3AF;
+      --r:        12px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    a { text-decoration: none; }
+
+    /* ─── NAV ─── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 50;
+      border-bottom: 1px solid var(--border);
+      background: rgba(12,12,15,0.85);
+      backdrop-filter: blur(16px);
+    }
+    .nav-inner {
+      max-width: 1120px; margin: 0 auto; padding: 0 28px;
+      height: 60px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .logo {
+      font-size: 17px; font-weight: 800; letter-spacing: -0.4px; color: var(--text);
+    }
+    .logo em { font-style: normal; color: var(--accent); }
+    .nav-links { display: flex; gap: 28px; list-style: none; }
+    .nav-links a { font-size: 14px; font-weight: 500; color: var(--muted); transition: color .15s; }
+    .nav-links a:hover { color: var(--text); }
+    .nav-actions { display: flex; gap: 10px; align-items: center; }
+
+    .btn { display: inline-flex; align-items: center; gap: 6px; font-family: inherit; font-weight: 600; cursor: pointer; border: none; border-radius: 8px; transition: all .15s; }
+    .btn-sm { font-size: 13px; padding: 7px 16px; }
+    .btn-md { font-size: 15px; padding: 11px 24px; }
+    .btn-lg { font-size: 16px; padding: 14px 32px; border-radius: 10px; }
+    .btn-ghost { background: transparent; border: 1px solid var(--border2); color: var(--soft); }
+    .btn-ghost:hover { color: var(--text); border-color: rgba(255,255,255,0.25); }
+    .btn-primary { background: var(--accent); color: #fff; box-shadow: 0 0 28px rgba(124,106,247,0.35); }
+    .btn-primary:hover { background: #6a59e0; transform: translateY(-1px); }
+    .btn-outline { background: transparent; border: 1px solid var(--border2); color: var(--text); }
+    .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* ─── CONTAINER ─── */
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 28px; }
+
+    /* ─── HERO ─── */
+    .hero {
+      padding: 148px 0 96px;
+      text-align: center;
+    }
+    .chip-label {
+      display: inline-flex; align-items: center; gap: 8px;
+      border: 1px solid var(--border2); border-radius: 100px;
+      padding: 5px 14px; font-size: 12px; font-weight: 600;
+      color: var(--soft); margin-bottom: 32px;
+      background: rgba(124,106,247,0.06);
+    }
+    .chip-label .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
+    .hero h1 {
+      font-size: clamp(38px, 5.5vw, 72px);
+      font-weight: 900; letter-spacing: -2.5px; line-height: 1.05;
+      margin-bottom: 22px;
+    }
+    .hero h1 span {
+      background: linear-gradient(130deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero p {
+      font-size: 18px; color: var(--muted); max-width: 560px;
+      margin: 0 auto 40px; font-weight: 400; line-height: 1.75;
+    }
+    .hero-cta { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+    .hero-note { font-size: 13px; color: var(--muted); margin-top: 20px; }
+
+    /* ─── DIVIDER ─── */
+    .divider { border: none; border-top: 1px solid var(--border); }
+
+    /* ─── STATS ─── */
+    .stats {
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 40px 0;
+    }
+    .stats-grid { display: grid; grid-template-columns: repeat(4,1fr); text-align: center; }
+    .stat { padding: 0 20px; border-right: 1px solid var(--border); }
+    .stat:last-child { border-right: none; }
+    .stat-num { font-size: 34px; font-weight: 800; letter-spacing: -1px; color: var(--text); }
+    .stat-lbl { font-size: 13px; color: var(--muted); margin-top: 4px; font-weight: 500; }
+
+    /* ─── SECTION ─── */
+    section { padding: 96px 0; }
+    .sec-tag {
+      display: inline-block; font-size: 11px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 1.5px; color: var(--accent);
+      margin-bottom: 14px;
+    }
+    .sec-title {
+      font-size: clamp(26px, 3.5vw, 44px);
+      font-weight: 800; letter-spacing: -1.2px; line-height: 1.15;
+      margin-bottom: 14px;
+    }
+    .sec-sub { font-size: 17px; color: var(--muted); max-width: 520px; line-height: 1.75; }
+    .text-center { text-align: center; }
+    .text-center .sec-sub { margin: 0 auto; }
+
+    /* ─── FEATURES GRID ─── */
+    .features-grid {
+      display: grid; grid-template-columns: repeat(3,1fr); gap: 1px;
+      border: 1px solid var(--border); border-radius: var(--r); overflow: hidden;
+      margin-top: 64px;
+    }
+    .feat {
+      background: var(--bg2); padding: 32px 28px;
+      border-right: 1px solid var(--border); border-bottom: 1px solid var(--border);
+      transition: background .2s;
+    }
+    .feat:hover { background: rgba(124,106,247,0.05); }
+    .feat-icon { font-size: 26px; margin-bottom: 16px; }
+    .feat h3 { font-size: 16px; font-weight: 700; margin-bottom: 8px; letter-spacing: -0.2px; }
+    .feat p { font-size: 14px; color: var(--muted); line-height: 1.7; }
+    .feat-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+    .tag {
+      font-size: 11px; font-weight: 600; padding: 3px 9px;
+      border: 1px solid var(--border); border-radius: 100px; color: var(--muted);
+    }
+
+    /* ─── FEATURE SHOWCASE ─── */
+    .showcase { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; margin-bottom: 96px; }
+    .showcase:last-child { margin-bottom: 0; }
+    .showcase.rev { direction: rtl; }
+    .showcase.rev > * { direction: ltr; }
+
+    .showcase-text .sec-tag { display: block; }
+    .showcase-text .sec-title { font-size: clamp(22px,3vw,36px); }
+    .showcase-text .sec-sub { max-width: 100%; font-size: 15px; margin-bottom: 20px; }
+    .checks { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .checks li { font-size: 14px; color: var(--soft); display: flex; align-items: flex-start; gap: 10px; }
+    .checks li::before {
+      content: '✓'; flex-shrink: 0; width: 18px; height: 18px;
+      border-radius: 50%; background: rgba(34,197,94,0.12);
+      border: 1px solid rgba(34,197,94,0.25); color: var(--green);
+      font-size: 10px; font-weight: 800;
+      display: flex; align-items: center; justify-content: center; margin-top: 1px;
+    }
+
+    /* ─── MOCK UI ─── */
+    .mock {
+      background: var(--bg2); border: 1px solid var(--border);
+      border-radius: 16px; padding: 24px; overflow: hidden;
+    }
+    .mock-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 18px;
+    }
+    .mock-bar-title { font-size: 13px; font-weight: 600; color: var(--text); }
+    .dots { display: flex; gap: 4px; }
+    .dots span { width: 8px; height: 8px; border-radius: 50%; background: var(--border2); }
+
+    /* table mock */
+    .m-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .m-table th { color: var(--muted); font-weight: 600; text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--border); }
+    .m-table td { padding: 9px 10px; border-bottom: 1px solid rgba(255,255,255,0.04); }
+    .m-table tr:last-child td { border-bottom: none; }
+    .badge { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; padding: 2px 9px; border-radius: 100px; }
+    .badge.green { background: rgba(34,197,94,0.1); color: var(--green); border: 1px solid rgba(34,197,94,0.2); }
+    .badge.yellow { background: rgba(245,158,11,0.1); color: var(--yellow); border: 1px solid rgba(245,158,11,0.2); }
+    .badge.blue { background: rgba(6,182,212,0.1); color: var(--accent2); border: 1px solid rgba(6,182,212,0.2); }
+    .badge .bk { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+
+    /* kanban mock */
+    .kanban { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; margin-top: 16px; }
+    .kcol { background: rgba(255,255,255,0.03); border-radius: 8px; padding: 10px; }
+    .kcol-h { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted); margin-bottom: 8px; }
+    .kcard { background: rgba(255,255,255,0.05); border: 1px solid var(--border); border-radius: 7px; padding: 9px; margin-bottom: 6px; }
+    .kcard .kname { font-size: 11px; font-weight: 600; }
+    .kcard .kval { font-size: 12px; font-weight: 700; color: var(--green); margin-top: 3px; }
+
+    /* social mock */
+    .social-list { display: flex; flex-direction: column; gap: 8px; }
+    .srow {
+      display: flex; align-items: center; gap: 12px;
+      background: rgba(255,255,255,0.03); border: 1px solid var(--border);
+      border-radius: 9px; padding: 11px 14px;
+    }
+    .sicon { width: 30px; height: 30px; border-radius: 7px; display:flex; align-items:center; justify-content:center; font-size:15px; flex-shrink:0; }
+    .sinfo { flex: 1; }
+    .sname { font-size: 12px; font-weight: 600; }
+    .sstat { font-size: 11px; color: var(--muted); }
+    .sleads { font-size: 13px; font-weight: 700; color: var(--green); }
+
+    /* products mock */
+    .plist { display: flex; flex-direction: column; gap: 8px; }
+    .prow {
+      display: flex; align-items: center; gap: 12px;
+      background: rgba(255,255,255,0.03); border: 1px solid var(--border);
+      border-radius: 9px; padding: 11px 14px;
+    }
+    .pthumb { width: 34px; height: 34px; border-radius: 7px; display:flex; align-items:center; justify-content:center; font-size:17px; flex-shrink:0; }
+    .pname { font-size: 12px; font-weight: 600; flex: 1; }
+    .pprice { font-size: 14px; font-weight: 700; color: var(--accent); }
+    .psales { font-size: 11px; color: var(--muted); }
+
+    /* revenue bar */
+    .rev-box {
+      margin-top: 14px; padding: 13px 16px;
+      background: rgba(34,197,94,0.07); border: 1px solid rgba(34,197,94,0.15);
+      border-radius: 9px; display:flex; justify-content:space-between; align-items:center;
+    }
+    .rev-box span:first-child { font-size: 12px; color: var(--muted); }
+    .rev-box span:last-child { font-size: 20px; font-weight: 800; color: var(--green); }
+
+    /* ─── AI BANNER ─── */
+    .ai-wrap {
+      background: linear-gradient(135deg, rgba(124,106,247,0.1), rgba(6,182,212,0.06));
+      border: 1px solid rgba(124,106,247,0.18); border-radius: 20px; padding: 56px 48px;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: start;
+    }
+    .ai-wrap .sec-sub { font-size: 15px; }
+    .ai-cards { display: flex; flex-direction: column; gap: 10px; }
+    .ai-card {
+      display: flex; align-items: flex-start; gap: 14px;
+      background: rgba(255,255,255,0.04); border: 1px solid var(--border);
+      border-radius: 10px; padding: 16px;
+    }
+    .ai-card-icon { font-size: 22px; flex-shrink: 0; margin-top: 2px; }
+    .ai-card h4 { font-size: 13px; font-weight: 700; margin-bottom: 3px; }
+    .ai-card p { font-size: 12px; color: var(--muted); line-height: 1.6; }
+
+    /* ─── AUTOMATIONS ─── */
+    .auto-list { display: flex; flex-direction: column; gap: 10px; max-width: 640px; margin: 48px auto 0; }
+    .auto-row {
+      display: flex; align-items: center; gap: 14px;
+      background: var(--bg2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 16px 18px;
+    }
+    .auto-ico { width: 36px; height: 36px; border-radius: 8px; background: rgba(124,106,247,0.12); display:flex; align-items:center; justify-content:center; font-size:18px; flex-shrink:0; }
+    .auto-body { flex: 1; }
+    .auto-body strong { font-size: 13px; font-weight: 600; display: block; margin-bottom: 2px; }
+    .auto-body small { font-size: 11px; color: var(--muted); }
+    .toggle { width: 34px; height: 18px; border-radius: 100px; background: var(--accent); position: relative; flex-shrink: 0; }
+    .toggle::after { content: ''; position: absolute; right: 2px; top: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; }
+
+    /* ─── INTEGRATIONS ─── */
+    .int-grid { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 48px; }
+    .int-chip {
+      display: flex; align-items: center; gap: 9px;
+      padding: 10px 18px; border-radius: 10px;
+      background: var(--bg2); border: 1px solid var(--border);
+      font-size: 13px; font-weight: 500; color: var(--soft);
+      transition: border-color .15s;
+    }
+    .int-chip:hover { border-color: var(--border2); color: var(--text); }
+    .int-chip .i { font-size: 18px; }
+
+    /* ─── PRICING ─── */
+    .price-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 20px; margin-top: 56px; }
+    .price-card {
+      background: var(--bg2); border: 1px solid var(--border);
+      border-radius: 16px; padding: 32px 26px;
+      position: relative; transition: border-color .2s;
+    }
+    .price-card:hover { border-color: var(--border2); }
+    .price-card.hl {
+      border-color: var(--accent);
+      background: linear-gradient(160deg, rgba(124,106,247,0.08), rgba(6,182,212,0.04));
+      box-shadow: 0 0 48px rgba(124,106,247,0.15);
+    }
+    .pop-badge {
+      position: absolute; top: 18px; right: 18px;
+      font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px;
+      padding: 3px 10px; border-radius: 100px;
+      background: var(--accent); color: #fff;
+    }
+    .plan-name { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin-bottom: 10px; }
+    .plan-price { font-size: 48px; font-weight: 900; letter-spacing: -2px; line-height: 1; }
+    .plan-price sub { font-size: 16px; font-weight: 500; color: var(--muted); letter-spacing: 0; }
+    .plan-period { font-size: 13px; color: var(--muted); margin: 6px 0 24px; }
+    .plan-features { list-style: none; display: flex; flex-direction: column; gap: 10px; margin-bottom: 28px; }
+    .plan-features li { font-size: 13px; color: var(--muted); display:flex; align-items:center; gap: 8px; }
+    .plan-features li::before { content: '✓'; color: var(--green); font-weight: 700; flex-shrink: 0; }
+    .plan-features li.no { opacity: .3; }
+    .plan-features li.no::before { content: '—'; color: var(--muted); }
+    .btn-plan {
+      display: block; width: 100%; text-align: center;
+      padding: 12px; border-radius: 9px; font-size: 14px; font-weight: 600;
+      cursor: pointer; border: none; font-family: inherit; transition: all .15s;
+    }
+    .btn-plan.ghost { background: transparent; border: 1px solid var(--border2); color: var(--text); }
+    .btn-plan.ghost:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-plan.solid { background: var(--accent); color: #fff; box-shadow: 0 0 24px rgba(124,106,247,0.3); }
+    .btn-plan.solid:hover { background: #6a59e0; }
+
+    /* ─── CTA ─── */
+    .cta-box {
+      background: var(--bg2); border: 1px solid var(--border);
+      border-radius: 20px; padding: 72px 48px; text-align: center;
+    }
+    .cta-box h2 {
+      font-size: clamp(26px, 3.5vw, 48px);
+      font-weight: 900; letter-spacing: -1.5px; margin-bottom: 14px;
+    }
+    .cta-box p { font-size: 16px; color: var(--muted); max-width: 440px; margin: 0 auto 36px; }
+    .cta-btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+    .cta-note { font-size: 13px; color: var(--muted); margin-top: 18px; }
+
+    /* ─── FOOTER ─── */
+    footer { border-top: 1px solid var(--border); padding: 56px 0 32px; }
+    .foot-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 40px; margin-bottom: 44px; }
+    .foot-brand .logo { font-size: 18px; display: block; margin-bottom: 10px; }
+    .foot-brand p { font-size: 13px; color: var(--muted); max-width: 240px; line-height: 1.7; }
+    .foot-col h5 { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--soft); margin-bottom: 14px; }
+    .foot-col ul { list-style: none; display: flex; flex-direction: column; gap: 9px; }
+    .foot-col ul a { font-size: 13px; color: var(--muted); transition: color .15s; }
+    .foot-col ul a:hover { color: var(--text); }
+    .foot-bottom {
+      border-top: 1px solid var(--border); padding-top: 24px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .foot-bottom p { font-size: 12px; color: var(--muted); }
+
+    /* ─── RESPONSIVE ─── */
+    @media (max-width: 880px) {
+      .nav-links { display: none; }
+      .stats-grid { grid-template-columns: repeat(2,1fr); }
+      .stat:nth-child(2) { border-right: none; }
+      .features-grid { grid-template-columns: 1fr; }
+      .showcase { grid-template-columns: 1fr; gap: 36px; }
+      .showcase.rev { direction: ltr; }
+      .ai-wrap { grid-template-columns: 1fr; }
+      .price-grid { grid-template-columns: 1fr; }
+      .foot-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 540px) {
+      .foot-grid { grid-template-columns: 1fr; }
+      .foot-bottom { flex-direction: column; gap: 8px; text-align: center; }
+      .cta-box { padding: 48px 24px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-inner">
+    <span class="logo">CHIP <em>Basic</em> CRM</span>
+    <ul class="nav-links">
+      <li><a href="#features">Características</a></li>
+      <li><a href="#ecommerce">Ecommerce</a></li>
+      <li><a href="#social">Social Media</a></li>
+      <li><a href="#precios">Precios</a></li>
+    </ul>
+    <div class="nav-actions">
+      <a href="#" class="btn btn-sm btn-ghost">Entrar</a>
+      <a href="#" class="btn btn-sm btn-primary">Probar gratis</a>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="wrap">
+    <div class="chip-label">
+      <span class="dot"></span>
+      CHIP Basic CRM · Versión 2026
+    </div>
+    <h1>
+      Gestiona clientes, vende<br>
+      <span>y capta leads</span> en un solo lugar
+    </h1>
+    <p>CRM minimalista todo-en-uno. Clientes, ecommerce de productos digitales y captación desde redes sociales — sin fricciones.</p>
+    <div class="hero-cta">
+      <a href="#" class="btn btn-lg btn-primary">Empezar gratis →</a>
+      <a href="#" class="btn btn-lg btn-outline">Ver demostración</a>
+    </div>
+    <p class="hero-note">Sin tarjeta de crédito · Gratis 14 días · Cancela cuando quieras</p>
+  </div>
+</div>
+
+<!-- STATS -->
+<div class="stats">
+  <div class="wrap">
+    <div class="stats-grid">
+      <div class="stat">
+        <div class="stat-num">8.400+</div>
+        <div class="stat-lbl">Negocios activos</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">3,1M</div>
+        <div class="stat-lbl">Leads gestionados</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">€64M</div>
+        <div class="stat-lbl">Ventas procesadas</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">99.9%</div>
+        <div class="stat-lbl">Disponibilidad</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FEATURES GRID -->
+<section id="features">
+  <div class="wrap">
+    <div class="text-center">
+      <span class="sec-tag">Todo en un panel</span>
+      <h2 class="sec-title">Las herramientas que necesitas,<br>sin las que no</h2>
+      <p class="sec-sub">Diseñado para ser simple de usar el primer día y potente cuando tu negocio crece.</p>
+    </div>
+    <div class="features-grid">
+      <div class="feat">
+        <div class="feat-icon">👥</div>
+        <h3>Gestión de Clientes</h3>
+        <p>Perfil unificado por contacto con historial completo, pipeline Kanban y seguimiento de cada oportunidad.</p>
+        <div class="feat-tags">
+          <span class="tag">Pipeline Kanban</span>
+          <span class="tag">Lead scoring</span>
+          <span class="tag">Historial 360°</span>
+        </div>
+      </div>
+      <div class="feat">
+        <div class="feat-icon">🛒</div>
+        <h3>Ecommerce Digital</h3>
+        <p>Vende cursos, ebooks, membresías y templates. Pagos con Stripe y PayPal, entregas automáticas.</p>
+        <div class="feat-tags">
+          <span class="tag">Cursos & Membresías</span>
+          <span class="tag">Stripe</span>
+          <span class="tag">Auto-entrega</span>
+        </div>
+      </div>
+      <div class="feat">
+        <div class="feat-icon">📱</div>
+        <h3>Social Media Hub</h3>
+        <p>Conecta Instagram, TikTok, LinkedIn y YouTube. Captura leads de DMs, comentarios y Lead Ads automáticamente.</p>
+        <div class="feat-tags">
+          <span class="tag">Lead capture</span>
+          <span class="tag">DM automático</span>
+          <span class="tag">Multi-red</span>
+        </div>
+      </div>
+      <div class="feat">
+        <div class="feat-icon">🤖</div>
+        <h3>IA Integrada</h3>
+        <p>Lead scoring predictivo, redacción de emails personalizados y chatbot de ventas que responde 24/7.</p>
+        <div class="feat-tags">
+          <span class="tag">Predicción</span>
+          <span class="tag">Auto-email</span>
+          <span class="tag">Chatbot</span>
+        </div>
+      </div>
+      <div class="feat">
+        <div class="feat-icon">📧</div>
+        <h3>Email Marketing</h3>
+        <p>Secuencias automatizadas, newsletters y tests A/B con editor visual. Sin límite de envíos en Pro.</p>
+        <div class="feat-tags">
+          <span class="tag">Secuencias</span>
+          <span class="tag">A/B Testing</span>
+          <span class="tag">Editor visual</span>
+        </div>
+      </div>
+      <div class="feat">
+        <div class="feat-icon">💬</div>
+        <h3>Mensajería Unificada</h3>
+        <p>Bandeja única para WhatsApp Business, Instagram DM, Messenger y Telegram. Con respuestas de IA.</p>
+        <div class="feat-tags">
+          <span class="tag">WhatsApp API</span>
+          <span class="tag">Unificado</span>
+          <span class="tag">IA responde</span>
+        </div>
+      </div>
+      <div class="feat">
+        <div class="feat-icon">⚙️</div>
+        <h3>Automatizaciones</h3>
+        <p>Workflows visuales entre todas las herramientas de tu stack. Sin código, sin Zapier externo.</p>
+        <div class="feat-tags">
+          <span class="tag">Workflows</span>
+          <span class="tag">Sin código</span>
+          <span class="tag">Triggers</span>
+        </div>
+      </div>
+      <div class="feat">
+        <div class="feat-icon">📊</div>
+        <h3>Analytics en Tiempo Real</h3>
+        <p>Métricas de ventas, conversión por canal, ROI de campañas y forecast de ingresos para el próximo mes.</p>
+        <div class="feat-tags">
+          <span class="tag">ROI</span>
+          <span class="tag">Forecasting</span>
+          <span class="tag">Tiempo real</span>
+        </div>
+      </div>
+      <div class="feat">
+        <div class="feat-icon">🔗</div>
+        <h3>Funnel Builder</h3>
+        <p>Crea embudos de ventas con páginas de captura, upsells y thank you pages. Sin diseñador ni código.</p>
+        <div class="feat-tags">
+          <span class="tag">No-code</span>
+          <span class="tag">Upsells</span>
+          <span class="tag">Landing pages</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SHOWCASE: CLIENTES -->
+<section style="padding-top:0">
+  <div class="wrap">
+
+    <div class="showcase">
+      <div class="mock">
+        <div class="mock-bar">
+          <span class="mock-bar-title">👥 Clientes · 2.847 contactos</span>
+          <div class="dots"><span></span><span></span><span></span></div>
+        </div>
+        <table class="m-table">
+          <thead>
+            <tr>
+              <th>Nombre</th>
+              <th>Estado</th>
+              <th>Valor</th>
+              <th>Fuente</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Ana García</td>
+              <td><span class="badge green"><span class="bk"></span>Cliente</span></td>
+              <td style="color:#22C55E;font-weight:700">€2.400</td>
+              <td style="color:var(--muted)">Instagram</td>
+            </tr>
+            <tr>
+              <td>Carlos M.</td>
+              <td><span class="badge yellow"><span class="bk"></span>Lead cálido</span></td>
+              <td style="color:#22C55E;font-weight:700">€890</td>
+              <td style="color:var(--muted)">LinkedIn</td>
+            </tr>
+            <tr>
+              <td>Sofía R.</td>
+              <td><span class="badge blue"><span class="bk"></span>Nuevo</span></td>
+              <td style="color:#22C55E;font-weight:700">€320</td>
+              <td style="color:var(--muted)">TikTok</td>
+            </tr>
+            <tr>
+              <td>Miguel A.</td>
+              <td><span class="badge green"><span class="bk"></span>Cliente</span></td>
+              <td style="color:#22C55E;font-weight:700">€5.100</td>
+              <td style="color:var(--muted)">Orgánico</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="kanban">
+          <div class="kcol">
+            <div class="kcol-h">Nuevo</div>
+            <div class="kcard"><div class="kname">Pedro L.</div><div class="kval">€500</div></div>
+            <div class="kcard"><div class="kname">Luisa T.</div><div class="kval">€250</div></div>
+          </div>
+          <div class="kcol">
+            <div class="kcol-h">Negociando</div>
+            <div class="kcard"><div class="kname">Carlos M.</div><div class="kval">€1.200</div></div>
+          </div>
+          <div class="kcol">
+            <div class="kcol-h">Cerrado</div>
+            <div class="kcard"><div class="kname">Ana G.</div><div class="kval">€2.400</div></div>
+            <div class="kcard"><div class="kname">Miguel A.</div><div class="kval">€5.100</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="showcase-text">
+        <span class="sec-tag">Gestión de Clientes</span>
+        <h2 class="sec-title">Conoce a cada cliente como si fuera el único</h2>
+        <p class="sec-sub">Perfil 360° con historial completo de interacciones, compras y actividad. Pipeline Kanban arrastrable para seguir cada oportunidad.</p>
+        <ul class="checks">
+          <li>Vista unificada: interacciones, compras y tickets</li>
+          <li>Pipeline Kanban personalizable por etapas</li>
+          <li>Lead scoring automático con IA</li>
+          <li>Segmentación por comportamiento y valor</li>
+          <li>Notas, tareas y recordatorios integrados</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- SHOWCASE: ECOMMERCE -->
+    <div class="showcase rev" id="ecommerce">
+      <div class="mock">
+        <div class="mock-bar">
+          <span class="mock-bar-title">🛒 Productos Digitales</span>
+          <div class="dots"><span></span><span></span><span></span></div>
+        </div>
+        <div class="plist">
+          <div class="prow">
+            <div class="pthumb" style="background:rgba(124,106,247,0.15)">📘</div>
+            <div>
+              <div class="pname">Curso: Marketing Digital 2026</div>
+              <div class="psales">847 ventas · ⭐ 4.9</div>
+            </div>
+            <div style="text-align:right">
+              <div class="pprice">€197</div>
+              <div class="psales" style="color:var(--green)">+€23K/mes</div>
+            </div>
+          </div>
+          <div class="prow">
+            <div class="pthumb" style="background:rgba(6,182,212,0.12)">🎯</div>
+            <div>
+              <div class="pname">Membresía Premium · Anual</div>
+              <div class="psales">312 activos</div>
+            </div>
+            <div style="text-align:right">
+              <div class="pprice">€49/mes</div>
+              <div class="psales" style="color:var(--green)">Recurrente</div>
+            </div>
+          </div>
+          <div class="prow">
+            <div class="pthumb" style="background:rgba(236,72,153,0.12)">📋</div>
+            <div>
+              <div class="pname">Pack Templates Canva Pro</div>
+              <div class="psales">2.1K descargas</div>
+            </div>
+            <div style="text-align:right">
+              <div class="pprice">€27</div>
+              <div class="psales" style="color:var(--green)">+€4.2K/mes</div>
+            </div>
+          </div>
+        </div>
+        <div class="rev-box">
+          <span>💰 Revenue total este mes</span>
+          <span>€31.240</span>
+        </div>
+      </div>
+      <div class="showcase-text">
+        <span class="sec-tag">Ecommerce Digital</span>
+        <h2 class="sec-title">Tu tienda digital dentro del CRM</h2>
+        <p class="sec-sub">Vende cursos, ebooks, membresías y templates sin herramientas externas. Gestiona pagos, accesos y soporte desde el mismo lugar donde tienes tus clientes.</p>
+        <ul class="checks">
+          <li>Catálogo de productos digitales ilimitado</li>
+          <li>Membresías y suscripciones recurrentes</li>
+          <li>Pagos con Stripe y PayPal integrados</li>
+          <li>Entrega automática de accesos y contenidos</li>
+          <li>Upsells y cross-sells post-compra inteligentes</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- SHOWCASE: SOCIAL -->
+    <div class="showcase" id="social">
+      <div class="mock">
+        <div class="mock-bar">
+          <span class="mock-bar-title">📱 Social Lead Capture · Hoy</span>
+          <div class="dots"><span></span><span></span><span></span></div>
+        </div>
+        <div class="social-list">
+          <div class="srow">
+            <div class="sicon" style="background:linear-gradient(135deg,#E1306C,#833AB4)">📸</div>
+            <div class="sinfo">
+              <div class="sname">Instagram · @tunegocio</div>
+              <div class="sstat">28.4K seguidores · 3 publicaciones hoy</div>
+            </div>
+            <div class="sleads">+47 leads</div>
+          </div>
+          <div class="srow">
+            <div class="sicon" style="background:#111">🎵</div>
+            <div class="sinfo">
+              <div class="sname">TikTok · @tunegocio</div>
+              <div class="sstat">92.1K seguidores · 2 videos virales</div>
+            </div>
+            <div class="sleads">+183 leads</div>
+          </div>
+          <div class="srow">
+            <div class="sicon" style="background:#0A66C2">💼</div>
+            <div class="sinfo">
+              <div class="sname">LinkedIn · Página empresa</div>
+              <div class="sstat">5.2K conexiones · B2B</div>
+            </div>
+            <div class="sleads">+29 leads</div>
+          </div>
+          <div class="srow">
+            <div class="sicon" style="background:#FF0000">▶</div>
+            <div class="sinfo">
+              <div class="sname">YouTube · Canal principal</div>
+              <div class="sstat">14.7K suscriptores</div>
+            </div>
+            <div class="sleads">+62 leads</div>
+          </div>
+        </div>
+        <div style="margin-top:12px;text-align:center;font-size:12px;color:var(--muted)">
+          Sync automático cada 5 min · <span style="color:var(--green);font-weight:700">321 leads captados hoy</span>
+        </div>
+      </div>
+      <div class="showcase-text">
+        <span class="sec-tag">Social Media Hub</span>
+        <h2 class="sec-title">Convierte seguidores en clientes automáticamente</h2>
+        <p class="sec-sub">Conecta tus redes y CHIP captura leads desde DMs, comentarios y formularios de Lead Ads directamente en tu CRM, sin copiar nada a mano.</p>
+        <ul class="checks">
+          <li>Captura automática desde Instagram Lead Ads y DMs</li>
+          <li>TikTok Lead Generation sincronizado</li>
+          <li>LinkedIn Sales Navigator integrado</li>
+          <li>Bandeja unificada para todos los mensajes</li>
+          <li>Publicación y programación de contenido</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- IA -->
+<section style="padding-top:0">
+  <div class="wrap">
+    <div class="ai-wrap">
+      <div>
+        <span class="sec-tag" style="margin-bottom:14px;display:block">✦ Inteligencia Artificial</span>
+        <h2 class="sec-title" style="font-size:clamp(22px,3vw,36px)">Tu asistente de ventas trabaja 24/7</h2>
+        <p class="sec-sub" style="margin-bottom:24px">CHIP AI analiza el comportamiento de cada lead, predice quién está listo para comprar y actúa por ti para maximizar la conversión.</p>
+        <a href="#" class="btn btn-md btn-primary">Ver CHIP AI en acción →</a>
+      </div>
+      <div class="ai-cards">
+        <div class="ai-card">
+          <div class="ai-card-icon">🎯</div>
+          <div>
+            <h4>Lead Scoring Predictivo</h4>
+            <p>Identifica qué leads tienen mayor probabilidad de convertir en las próximas 48 horas.</p>
+          </div>
+        </div>
+        <div class="ai-card">
+          <div class="ai-card-icon">✍️</div>
+          <div>
+            <h4>Emails Personalizados</h4>
+            <p>Genera mensajes únicos para cada lead basados en su comportamiento e historial.</p>
+          </div>
+        </div>
+        <div class="ai-card">
+          <div class="ai-card-icon">💬</div>
+          <div>
+            <h4>Chatbot de Ventas</h4>
+            <p>Responde DMs y cualifica leads automáticamente mientras duermes.</p>
+          </div>
+        </div>
+        <div class="ai-card">
+          <div class="ai-card-icon">📈</div>
+          <div>
+            <h4>Forecast de Revenue</h4>
+            <p>Predicción de ingresos del próximo mes con 89% de precisión demostrada.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- AUTOMATIZACIONES -->
+<section>
+  <div class="wrap">
+    <div class="text-center">
+      <span class="sec-tag">Automatizaciones</span>
+      <h2 class="sec-title">Workflows que trabajan<br>mientras tú escalas</h2>
+      <p class="sec-sub">Crea automatizaciones visuales en minutos. Sin código. Sin herramientas externas.</p>
+    </div>
+    <div class="auto-list">
+      <div class="auto-row">
+        <div class="auto-ico">📥</div>
+        <div class="auto-body">
+          <strong>Nuevo lead desde TikTok → Email bienvenida + WhatsApp inmediato</strong>
+          <small>Se activa en menos de 2 minutos · 94% tasa de apertura</small>
+        </div>
+        <div class="toggle"></div>
+      </div>
+      <div class="auto-row">
+        <div class="auto-ico">🛒</div>
+        <div class="auto-body">
+          <strong>Compra completada → Acceso al curso + factura + upsell en D+3</strong>
+          <small>Entrega automática · +28% en tasa de upsell</small>
+        </div>
+        <div class="toggle"></div>
+      </div>
+      <div class="auto-row">
+        <div class="auto-ico">💤</div>
+        <div class="auto-body">
+          <strong>Lead inactivo 7 días → Secuencia de re-engagement automática ×3</strong>
+          <small>Recupera el 18% de leads fríos</small>
+        </div>
+        <div class="toggle"></div>
+      </div>
+      <div class="auto-row">
+        <div class="auto-ico">📱</div>
+        <div class="auto-body">
+          <strong>DM recibido en Instagram → Lead creado en CRM + respuesta IA</strong>
+          <small>Captura el 100% de los mensajes entrantes</small>
+        </div>
+        <div class="toggle"></div>
+      </div>
+      <div class="auto-row">
+        <div class="auto-ico">⭐</div>
+        <div class="auto-body">
+          <strong>Cliente VIP detectado (LTV alto) → Notificación al equipo + oferta exclusiva</strong>
+          <small>Basado en valor de vida del cliente en tiempo real</small>
+        </div>
+        <div class="toggle"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- INTEGRACIONES -->
+<section style="padding-top:0">
+  <div class="wrap">
+    <div class="text-center">
+      <span class="sec-tag">Integraciones</span>
+      <h2 class="sec-title">Conecta con todo<br>tu stack actual</h2>
+      <p class="sec-sub">Más de 200 integraciones nativas. Si ya lo usas, CHIP lo conecta.</p>
+    </div>
+    <div class="int-grid">
+      <div class="int-chip"><span class="i">💳</span> Stripe</div>
+      <div class="int-chip"><span class="i">📦</span> PayPal</div>
+      <div class="int-chip"><span class="i">📸</span> Instagram</div>
+      <div class="int-chip"><span class="i">🎵</span> TikTok</div>
+      <div class="int-chip"><span class="i">💼</span> LinkedIn</div>
+      <div class="int-chip"><span class="i">▶</span> YouTube</div>
+      <div class="int-chip"><span class="i">💬</span> WhatsApp</div>
+      <div class="int-chip"><span class="i">📧</span> Mailchimp</div>
+      <div class="int-chip"><span class="i">📊</span> Google Analytics</div>
+      <div class="int-chip"><span class="i">📅</span> Calendly</div>
+      <div class="int-chip"><span class="i">🔔</span> Slack</div>
+      <div class="int-chip"><span class="i">📋</span> Notion</div>
+      <div class="int-chip"><span class="i">🔗</span> Zapier</div>
+      <div class="int-chip"><span class="i">⚡</span> + 200 más</div>
+    </div>
+  </div>
+</section>
+
+<!-- PRECIOS -->
+<section id="precios">
+  <div class="wrap">
+    <div class="text-center">
+      <span class="sec-tag">Precios</span>
+      <h2 class="sec-title">Transparente. Sin sorpresas.<br>Sin comisiones sobre tus ventas.</h2>
+      <p class="sec-sub">Empieza gratis y escala cuando lo necesites.</p>
+    </div>
+    <div class="price-grid">
+
+      <div class="price-card">
+        <div class="plan-name">Starter</div>
+        <div class="plan-price">€0<sub>/mes</sub></div>
+        <div class="plan-period">Para empezar a crecer</div>
+        <ul class="plan-features">
+          <li>500 contactos</li>
+          <li>3 productos digitales</li>
+          <li>1 red social conectada</li>
+          <li>Automatizaciones básicas</li>
+          <li>Email marketing (1K envíos/mes)</li>
+          <li class="no">IA avanzada</li>
+          <li class="no">WhatsApp Business</li>
+          <li class="no">Funnel builder</li>
+        </ul>
+        <button class="btn-plan ghost">Empezar gratis</button>
+      </div>
+
+      <div class="price-card hl">
+        <div class="pop-badge">Popular</div>
+        <div class="plan-name">Pro</div>
+        <div class="plan-price">€79<sub>/mes</sub></div>
+        <div class="plan-period">Todo lo que necesitas para escalar</div>
+        <ul class="plan-features">
+          <li>Contactos ilimitados</li>
+          <li>Productos ilimitados</li>
+          <li>5 redes sociales conectadas</li>
+          <li>Automatizaciones avanzadas</li>
+          <li>Email marketing ilimitado</li>
+          <li>IA completa integrada</li>
+          <li>WhatsApp Business</li>
+          <li>Funnel builder</li>
+        </ul>
+        <button class="btn-plan solid">Empezar con Pro</button>
+      </div>
+
+      <div class="price-card">
+        <div class="plan-name">Enterprise</div>
+        <div class="plan-price">€249<sub>/mes</sub></div>
+        <div class="plan-period">Para equipos y agencias</div>
+        <ul class="plan-features">
+          <li>Todo lo de Pro</li>
+          <li>Redes sociales ilimitadas</li>
+          <li>Multi-cuenta hasta 10</li>
+          <li>API access completa</li>
+          <li>SLA 99.99% uptime</li>
+          <li>Soporte 24/7 dedicado</li>
+          <li>Onboarding personalizado</li>
+          <li>White-label disponible</li>
+        </ul>
+        <button class="btn-plan ghost">Contactar ventas</button>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- CTA FINAL -->
+<section style="padding-top:0">
+  <div class="wrap">
+    <div class="cta-box">
+      <h2>¿Listo para multiplicar<br>tu negocio?</h2>
+      <p>Únete a más de 8.400 negocios que ya gestionan sus clientes, ventas y redes sociales desde CHIP Basic CRM.</p>
+      <div class="cta-btns">
+        <a href="#" class="btn btn-lg btn-primary">Empieza gratis hoy →</a>
+        <a href="#" class="btn btn-lg btn-outline">Hablar con un experto</a>
+      </div>
+      <p class="cta-note">Sin tarjeta de crédito · Configuración en 5 minutos · Cancela cuando quieras</p>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <span class="logo">CHIP <em>Basic</em> CRM</span>
+        <p>La plataforma todo-en-uno para gestionar clientes, vender productos digitales y crecer en redes sociales.</p>
+      </div>
+      <div class="foot-col">
+        <h5>Producto</h5>
+        <ul>
+          <li><a href="#">Características</a></li>
+          <li><a href="#">Ecommerce</a></li>
+          <li><a href="#">Social Media</a></li>
+          <li><a href="#">Automatizaciones</a></li>
+          <li><a href="#">Analytics</a></li>
+          <li><a href="#">Precios</a></li>
+        </ul>
+      </div>
+      <div class="foot-col">
+        <h5>Recursos</h5>
+        <ul>
+          <li><a href="#">Documentación</a></li>
+          <li><a href="#">Blog</a></li>
+          <li><a href="#">Casos de éxito</a></li>
+          <li><a href="#">Webinars</a></li>
+          <li><a href="#">Estado del sistema</a></li>
+        </ul>
+      </div>
+      <div class="foot-col">
+        <h5>Empresa</h5>
+        <ul>
+          <li><a href="#">Sobre nosotros</a></li>
+          <li><a href="#">Contacto</a></li>
+          <li><a href="#">Afiliados</a></li>
+          <li><a href="#">Privacidad</a></li>
+          <li><a href="#">Términos de uso</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <p>© 2026 CHIP Basic CRM. Todos los derechos reservados.</p>
+      <p>Hecho para emprendedores digitales</p>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
